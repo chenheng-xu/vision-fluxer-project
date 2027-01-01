@@ -7,32 +7,11 @@
 <meta name="description" content="Vision Fluxer mixes an image with a kernel that is as large as the image and generated from it, at near-linear cost.">
 <meta property="og:title" content="Learning Dynamic Global Kernels for Visual Recognition and Generation">
 <meta property="og:description" content="A vision backbone whose convolution kernel spans the image and is generated from it.">
+<meta property="og:video" content="https://chenheng-xu.github.io/vision-fluxer-project/assets/video.mp4">
 <meta property="og:image" content="https://chenheng-xu.github.io/vision-fluxer-project/assets/method.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='3' width='26' height='26' rx='6' fill='%23e9e1f5'/><path d='M8 20c3-12 5 6 8-4s5 2 8-4' fill='none' stroke='%236b3fa8' stroke-width='3.4' stroke-linecap='round'/></svg>">
 <link rel="stylesheet" href="style.css">
-<style>
-  :root { --accent: #6b3fa8; --tint: #f1ebf9; }
-  .stage { display: grid; grid-template-columns: 1fr 1.05fr 1fr; gap: 26px; margin-top: 20px; align-items: start; }
-  .stage > div { min-width: 0; }
-  .stage h3 { margin: 0 0 10px; font-size: .95rem; display: flex; align-items: center; justify-content: space-between; height: 36px; }
-  .stage canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: 10px; background: var(--panel); }
-  #drop.over canvas { outline: 3px dashed var(--accent); outline-offset: 3px; }
-  #samples { display: flex; flex-wrap: wrap; gap: 8px; }
-  #samples button { padding: 0; width: 60px; height: 60px; border: 0; border-radius: 9px; background: none; cursor: pointer; overflow: hidden; }
-  #samples button[aria-pressed='true'] { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--accent); }
-  #samples img { width: 60px; height: 60px; object-fit: cover; }
-  #top { list-style: none; margin: 0; padding: 0; min-height: 250px; }
-  #top li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin-bottom: 11px; font-size: .95rem; }
-  #top em { font-style: normal; color: var(--soft); font-variant-numeric: tabular-nums; }
-  #top i { grid-column: 1 / -1; justify-self: start; height: 7px; min-width: 2px; border-radius: 0 4px 4px 0; background: #8d67c2; }
-  #file { position: absolute; width: 1px; height: 1px; opacity: 0; }
-  #file:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 2px; }
-  label.btn { color: var(--ink); font-size: .92rem; display: inline-flex; }
-  progress { width: 150px; accent-color: var(--accent); }
-  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; }
-  #status { color: var(--soft); font-size: .9rem; font-variant-numeric: tabular-nums; }
-  @media (max-width: 720px) { .stage { grid-template-columns: 1fr; } .stage canvas { max-width: 320px; margin-inline: auto; } #top { min-height: 0; } }
-</style>
+<style>:root { --accent: #6b3fa8; --tint: #f1ebf9; }</style>
 </head>
 <body>
 <header class="wide">
@@ -54,12 +33,19 @@
     <!-- When the paper is on arXiv, replace the span by <a class="btn" href="..."> and drop the small note. -->
     <span class="btn soon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.8423 0a1.0037 1.0037 0 0 0-.922.6078c-.1536.3687-.0438.6275.2938 1.1113l6.9185 8.3597-1.0223 1.1058a1.0393 1.0393 0 0 0 .003 1.4229l1.2292 1.3135-5.4391 6.4444c-.2803.299-.4538.823-.2971 1.1986a1.0253 1.0253 0 0 0 .9585.635.9133.9133 0 0 0 .6891-.3405l5.783-6.126 7.4902 8.0051a.8527.8527 0 0 0 .6835.2597.9575.9575 0 0 0 .8777-.6138c.1577-.377-.017-.7502-.306-1.1407l-7.0518-8.3418 1.0632-1.13a.9626.9626 0 0 0 .0089-1.3165L4.6336.4639s-.3733-.4535-.768-.463zm0 .272h.0166c.2179.0052.4874.2715.5644.3639l.005.006.0052.0055 10.169 10.9905a.6915.6915 0 0 1-.0072.945l-1.0666 1.133-1.4982-1.7724-8.5994-10.39c-.3286-.472-.352-.6183-.2592-.841a.7307.7307 0 0 1 .6704-.4401Zm14.341 1.5701a.877.877 0 0 0-.6554.2418l-5.6962 6.1584 1.6944 1.8319 5.3089-6.5138c.3251-.4335.479-.6603.3247-1.0292a1.1205 1.1205 0 0 0-.9763-.689zm-7.6557 12.2823 1.3186 1.4135-5.7864 6.1295a.6494.6494 0 0 1-.4959.26.7516.7516 0 0 1-.706-.4669c-.1119-.2682.0359-.6864.2442-.9083l.0051-.0055.0047-.0055z"/></svg> arXiv <small>soon</small></span>
     <a class="btn" href="https://github.com/chenheng-xu/vision-fluxer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg> Code</a>
-    <a class="btn" href="#demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2v15.6c0 .8.9 1.3 1.6.8l11.6-7.8a1 1 0 0 0 0-1.6L8.6 3.4C7.9 2.9 7 3.4 7 4.2z"/></svg> Demo</a>
+    <a class="btn" href="#video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2v15.6c0 .8.9 1.3 1.6.8l11.6-7.8a1 1 0 0 0 0-1.6L8.6 3.4C7.9 2.9 7 3.4 7 4.2z"/></svg> Video</a>
     <a class="btn" href="#bibtex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v8.2C11 17 8.6 19 5 19.4v-2.3c1.9-.4 2.9-1.5 3-3.1H4zm9 0h7v8.2c0 3.8-2.4 5.8-6 6.2v-2.3c1.9-.4 2.9-1.5 3-3.1h-4z"/></svg> BibTeX</a>
   </nav>
 </header>
 
 <main>
+<section class="wide film" id="video">
+  <video controls playsinline preload="metadata" poster="assets/video-poster.jpg" width="1920" height="1080" aria-label="Vision Fluxer explained in under three minutes, with narration and captions">
+    <source src="assets/video.mp4" type="video/mp4">
+    <a href="assets/video.mp4">Download the video</a>
+  </video>
+</section>
+
 <div class="wide">
   <figure><img src="assets/kernels.jpg" width="1700" height="619" alt="Six images and the kernel that Vision Fluxer generates from each of them.">
   <figcaption><b>A new kernel for every image.</b> The kernel is as large as the feature map and follows its content. A static filter would be the same in every column.</figcaption></figure>
@@ -69,24 +55,6 @@
   <h2>Abstract</h2>
   <p>A token mixer for vision should offer a global receptive field and input-dependent mixing at low cost; convolution offers neither, and self-attention offers both at quadratic cost. Frequency-domain convolution reaches every token at near-linear cost, but its filter is fixed after training. An input-conditioned filter can be generated in frequency from the spectrum or in space from the signal, and the two have not been compared under matched conditions.</p>
   <p>Here we show that a nonlinear generator separates them, and we adopt the spatial one: the fluxer generates a full-resolution kernel as a pointwise projection of the input, so the mixing is bilinear in two nonlinear views of one feature map. Retrained in the same backbone on ImageNet-1K, a frequency-pointwise generator recovers 0.1 point of the 0.7-point gap between a static filter and the fluxer. The resulting backbone, Vision Fluxer (ViF), reaches 83.9%, 84.8%, and 85.4% top-1 accuracy at three scales and compares favorably with convolutional, attention, and state-space backbones of similar size on COCO with two detection heads, on ADE20K, and under four distribution shifts. The operator also transfers to generation: replacing self-attention in a Diffusion Transformer with the fluxer lowers the Fréchet inception distance at three scales relative to published results.</p>
-</section>
-
-<section class="wide" id="demo">
-  <h2>Demo</h2>
-  <p>ViF-T runs in your browser. Pick an image or use your own, and see its classes and the kernel the network makes from it. The image never leaves your device.</p>
-  <div class="demo">
-    <div class="controls">
-      <div id="samples" role="group" aria-label="Example images"><button type="button" data-src="demo/samples/chelsea.jpg" aria-pressed="false"><img src="demo/samples/chelsea.jpg" alt="A tabby cat"></button><button type="button" data-src="demo/samples/coffee.jpg" aria-pressed="false"><img src="demo/samples/coffee.jpg" alt="A cup of coffee"></button><button type="button" data-src="demo/samples/rocket.jpg" aria-pressed="false"><img src="demo/samples/rocket.jpg" alt="A rocket at launch"></button></div>
-      <div><input type="file" id="file" accept="image/*"><label class="btn plain" for="file">Use your image</label></div>
-    </div>
-    <div class="stage">
-      <div id="drop"><h3>Input</h3><canvas id="image" width="224" height="224" role="img" aria-label="Input image, cropped to 224 by 224 pixels"></canvas></div>
-      <div><h3>Top five of 1000 classes</h3><ol id="top" aria-live="polite"></ol></div>
-      <div><h3><span>Kernel <i>c</i></span><select id="stage" aria-label="Stage of the network"><option value="kernel1" selected>stage 1, 56 × 56</option><option value="kernel2">stage 2, 28 × 28</option><option value="kernel3">stage 3, 14 × 14</option></select></h3><canvas id="kernel" width="448" height="448" role="img" aria-label="Kernel generated from the input image"></canvas></div>
-    </div>
-    <div class="bar"><button class="btn" id="run" type="button">Run ViF-T</button><progress id="bar" max="1" value="0" hidden aria-label="Download of the model"></progress><span id="status" role="status"></span></div>
-  </div>
-  <p class="note">The first run downloads the model (33 MB). Its weights are stored in 8 bits. The kernel is shown as the mean magnitude over the channels of the last block of the stage. The classes are those of ImageNet-1K, so objects outside them get the nearest label.</p>
 </section>
 
 <section class="wrap">
@@ -157,6 +125,5 @@
 <script>
 document.getElementById('copy').onclick = (e) => navigator.clipboard.writeText(document.querySelector('pre').innerText).then(() => { e.target.textContent = 'Copied'; setTimeout(() => (e.target.textContent = 'Copy'), 1500); });
 </script>
-<script type="module" src="demo.js"></script>
 </body>
 </html>

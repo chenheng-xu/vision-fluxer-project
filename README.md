@@ -5,11 +5,8 @@ Project page of **Learning Dynamic Global Kernels for Visual Recognition and Gen
 
 | File | Content |
 |---|---|
-| `index.html`, `style.css` | the page; no build step |
-| `demo.js` | the demo: ViF-T in the browser with ONNX Runtime Web, loaded from jsDelivr at the first run |
-| `demo/vif_tiny.onnx` | ViF-T with its weights in 8 bits; image `[1, 3, 224, 224]` in 0..1 to class probabilities and the kernels of three stages |
-| `demo/samples/` | example images in the public domain |
-| `assets/` | figures of the paper |
+| `index.html`, `style.css` | the page; no build step and no dependencies |
+| `assets/` | figures of the paper, the video (`video.mp4`, 1080p) and its first picture |
 
 Preview: `python3 -m http.server` in this folder, then open <http://localhost:8000>.
 
