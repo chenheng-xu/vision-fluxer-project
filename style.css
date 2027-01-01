@@ -69,7 +69,7 @@ tbody tr:last-child td { border-bottom: 1.5px solid var(--ink); }
 tbody tr.sep td { border-top: 1px solid var(--line); }
 
 .film { padding-top: 34px; }
-.film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; background: #060c15; }
+.film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; background: #000; }
 .note { margin: 14px 0 0; color: var(--soft); font-size: .86rem; line-height: 1.5; }
 
 .bib { position: relative; }
