@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vision Fluxer: Learning Dynamic Global Kernels for Visual Recognition and Generation</title>
+<meta name="description" content="Vision Fluxer mixes an image with a kernel that is as large as the image and generated from it, at near-linear cost.">
+<meta property="og:title" content="Learning Dynamic Global Kernels for Visual Recognition and Generation">
+<meta property="og:description" content="A vision backbone whose convolution kernel spans the image and is generated from it.">
+<meta property="og:image" content="https://chenheng-xu.github.io/vision-fluxer-project/assets/method.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='3' width='26' height='26' rx='6' fill='%23e9e1f5'/><path d='M8 20c3-12 5 6 8-4s5 2 8-4' fill='none' stroke='%236b3fa8' stroke-width='3.4' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="style.css">
+<style>
+  :root { --accent: #6b3fa8; --tint: #f1ebf9; }
+  .stage { display: grid; grid-template-columns: 1fr 1.05fr 1fr; gap: 26px; margin-top: 20px; align-items: start; }
+  .stage > div { min-width: 0; }
+  .stage h3 { margin: 0 0 10px; font-size: .95rem; display: flex; align-items: center; justify-content: space-between; height: 36px; }
+  .stage canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: 10px; background: var(--panel); }
+  #drop.over canvas { outline: 3px dashed var(--accent); outline-offset: 3px; }
+  #samples { display: flex; flex-wrap: wrap; gap: 8px; }
+  #samples button { padding: 0; width: 60px; height: 60px; border: 0; border-radius: 9px; background: none; cursor: pointer; overflow: hidden; }
+  #samples button[aria-pressed='true'] { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--accent); }
+  #samples img { width: 60px; height: 60px; object-fit: cover; }
+  #top { list-style: none; margin: 0; padding: 0; min-height: 250px; }
+  #top li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin-bottom: 11px; font-size: .95rem; }
+  #top em { font-style: normal; color: var(--soft); font-variant-numeric: tabular-nums; }
+  #top i { grid-column: 1 / -1; justify-self: start; height: 7px; min-width: 2px; border-radius: 0 4px 4px 0; background: #8d67c2; }
+  #file { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  #file:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 2px; }
+  label.btn { color: var(--ink); font-size: .92rem; display: inline-flex; }
+  progress { width: 150px; accent-color: var(--accent); }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; }
+  #status { color: var(--soft); font-size: .9rem; font-variant-numeric: tabular-nums; }
+  @media (max-width: 720px) { .stage { grid-template-columns: 1fr; } .stage canvas { max-width: 320px; margin-inline: auto; } #top { min-height: 0; } }
+</style>
+</head>
+<body>
+<header class="wide">
+  <h1><span class="name">Vision Fluxer</span><br>Learning Dynamic Global Kernels for Visual Recognition and Generation</h1>
+  <div class="authors">
+    <span>Chenheng Xu<sup>1,2</sup></span>
+    <span>Dan Wu<sup>2</sup></span>
+    <span>Ying Nian Wu<sup>2,✉</sup></span>
+    <span>Yixin Zhu<sup>1,3,4,5,✉</sup></span>
+  </div>
+  <p class="affils">
+    <span><sup>1</sup>Institute for Artificial Intelligence, School of Psychological and Cognitive Sciences, and State Key Laboratory of General Artificial Intelligence, Peking University</span>
+    <span><sup>2</sup>Department of Statistics &amp; Data Science, UCLA</span>
+    <span><sup>3</sup>Beijing Key Laboratory of Brain-Computer Interface and Mental Health Modulation</span>
+    <span><sup>4</sup>Embodied Intelligence Lab, PKU-Wuhan Institute for Artificial Intelligence</span>
+    <span><sup>5</sup>XSVision</span>
+  </p>
+  <nav class="links" aria-label="Links">
+    <!-- When the paper is on arXiv, replace the span by <a class="btn" href="..."> and drop the small note. -->
+    <span class="btn soon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.8423 0a1.0037 1.0037 0 0 0-.922.6078c-.1536.3687-.0438.6275.2938 1.1113l6.9185 8.3597-1.0223 1.1058a1.0393 1.0393 0 0 0 .003 1.4229l1.2292 1.3135-5.4391 6.4444c-.2803.299-.4538.823-.2971 1.1986a1.0253 1.0253 0 0 0 .9585.635.9133.9133 0 0 0 .6891-.3405l5.783-6.126 7.4902 8.0051a.8527.8527 0 0 0 .6835.2597.9575.9575 0 0 0 .8777-.6138c.1577-.377-.017-.7502-.306-1.1407l-7.0518-8.3418 1.0632-1.13a.9626.9626 0 0 0 .0089-1.3165L4.6336.4639s-.3733-.4535-.768-.463zm0 .272h.0166c.2179.0052.4874.2715.5644.3639l.005.006.0052.0055 10.169 10.9905a.6915.6915 0 0 1-.0072.945l-1.0666 1.133-1.4982-1.7724-8.5994-10.39c-.3286-.472-.352-.6183-.2592-.841a.7307.7307 0 0 1 .6704-.4401Zm14.341 1.5701a.877.877 0 0 0-.6554.2418l-5.6962 6.1584 1.6944 1.8319 5.3089-6.5138c.3251-.4335.479-.6603.3247-1.0292a1.1205 1.1205 0 0 0-.9763-.689zm-7.6557 12.2823 1.3186 1.4135-5.7864 6.1295a.6494.6494 0 0 1-.4959.26.7516.7516 0 0 1-.706-.4669c-.1119-.2682.0359-.6864.2442-.9083l.0051-.0055.0047-.0055z"/></svg> arXiv <small>soon</small></span>
+    <a class="btn" href="https://github.com/chenheng-xu/vision-fluxer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg> Code</a>
+    <a class="btn" href="#demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2v15.6c0 .8.9 1.3 1.6.8l11.6-7.8a1 1 0 0 0 0-1.6L8.6 3.4C7.9 2.9 7 3.4 7 4.2z"/></svg> Demo</a>
+    <a class="btn" href="#bibtex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v8.2C11 17 8.6 19 5 19.4v-2.3c1.9-.4 2.9-1.5 3-3.1H4zm9 0h7v8.2c0 3.8-2.4 5.8-6 6.2v-2.3c1.9-.4 2.9-1.5 3-3.1h-4z"/></svg> BibTeX</a>
+  </nav>
+</header>
+
+<main>
+<div class="wide">
+  <figure><img src="assets/kernels.jpg" width="1700" height="619" alt="Six images and the kernel that Vision Fluxer generates from each of them.">
+  <figcaption><b>A new kernel for every image.</b> The kernel is as large as the feature map and follows its content. A static filter would be the same in every column.</figcaption></figure>
+</div>
+
+<section class="wrap" style="padding-top:20px">
+  <h2>Abstract</h2>
+  <p>A token mixer for vision should offer a global receptive field and input-dependent mixing at low cost; convolution offers neither, and self-attention offers both at quadratic cost. Frequency-domain convolution reaches every token at near-linear cost, but its filter is fixed after training. An input-conditioned filter can be generated in frequency from the spectrum or in space from the signal, and the two have not been compared under matched conditions.</p>
+  <p>Here we show that a nonlinear generator separates them, and we adopt the spatial one: the fluxer generates a full-resolution kernel as a pointwise projection of the input, so the mixing is bilinear in two nonlinear views of one feature map. Retrained in the same backbone on ImageNet-1K, a frequency-pointwise generator recovers 0.1 point of the 0.7-point gap between a static filter and the fluxer. The resulting backbone, Vision Fluxer (ViF), reaches 83.9%, 84.8%, and 85.4% top-1 accuracy at three scales and compares favorably with convolutional, attention, and state-space backbones of similar size on COCO with two detection heads, on ADE20K, and under four distribution shifts. The operator also transfers to generation: replacing self-attention in a Diffusion Transformer with the fluxer lowers the Fréchet inception distance at three scales relative to published results.</p>
+</section>
+
+<section class="wide" id="demo">
+  <h2>Demo</h2>
+  <p>ViF-T runs in your browser. Pick an image or use your own, and see its classes and the kernel the network makes from it. The image never leaves your device.</p>
+  <div class="demo">
+    <div class="controls">
+      <div id="samples" role="group" aria-label="Example images"><button type="button" data-src="demo/samples/chelsea.jpg" aria-pressed="false"><img src="demo/samples/chelsea.jpg" alt="A tabby cat"></button><button type="button" data-src="demo/samples/coffee.jpg" aria-pressed="false"><img src="demo/samples/coffee.jpg" alt="A cup of coffee"></button><button type="button" data-src="demo/samples/rocket.jpg" aria-pressed="false"><img src="demo/samples/rocket.jpg" alt="A rocket at launch"></button></div>
+      <div><input type="file" id="file" accept="image/*"><label class="btn plain" for="file">Use your image</label></div>
+    </div>
+    <div class="stage">
+      <div id="drop"><h3>Input</h3><canvas id="image" width="224" height="224" role="img" aria-label="Input image, cropped to 224 by 224 pixels"></canvas></div>
+      <div><h3>Top five of 1000 classes</h3><ol id="top" aria-live="polite"></ol></div>
+      <div><h3><span>Kernel <i>c</i></span><select id="stage" aria-label="Stage of the network"><option value="kernel1" selected>stage 1, 56 × 56</option><option value="kernel2">stage 2, 28 × 28</option><option value="kernel3">stage 3, 14 × 14</option></select></h3><canvas id="kernel" width="448" height="448" role="img" aria-label="Kernel generated from the input image"></canvas></div>
+    </div>
+    <div class="bar"><button class="btn" id="run" type="button">Run ViF-T</button><progress id="bar" max="1" value="0" hidden aria-label="Download of the model"></progress><span id="status" role="status"></span></div>
+  </div>
+  <p class="note">The first run downloads the model (33 MB). Its weights are stored in 8 bits. The kernel is shown as the mean magnitude over the channels of the last block of the stage. The classes are those of ImageNet-1K, so objects outside them get the nearest label.</p>
+</section>
+
+<section class="wrap">
+  <h2>Method</h2>
+  <p>A single projection of the feature map gives a signal <i>u</i>, a kernel <i>c</i> and a gate <i>z</i>. The layer convolves the signal with the kernel over the whole map,</p>
+  <p class="eq">y = u <i>⊛</i> c = <i>ℱ</i><sup><i>−1</i></sup>( <i>ℱ</i>(c) ⊙ <i>ℱ</i>(u) )</p>
+  <p>which the FFT computes in <i>O</i>(<i>N</i> log <i>N</i>) without ever forming an <i>N</i> × <i>N</i> matrix. The gate then modulates the result. The kernel is made in space and only then transformed, so every frequency of the input enters every coefficient of the filter, and it keeps its phase, so it can encode position.</p>
+  <figure><img src="assets/method.png" width="1800" height="897" loading="lazy" alt="Architecture of Vision Fluxer: the four-stage backbone, the block and the fluxer layer.">
+  <figcaption><b>The backbone, its block and the fluxer layer.</b> All four stages use the fluxer for token mixing. Only the signal and the gate pass through depthwise convolutions.</figcaption></figure>
+  <figure><img src="assets/receptive-field.png" width="1700" height="509" loading="lazy" alt="Receptive fields of a single layer of six token mixers.">
+  <figcaption><b>Receptive field of one layer.</b> Reach and adaptivity are independent: a dynamic local kernel stays local, and a scan reaches in one direction only. The fluxer is global and depends on the input.</figcaption></figure>
+</section>
+
+<section class="wrap">
+  <h2>Results</h2>
+  <h3>ImageNet-1K</h3>
+  <div class="teaser" style="padding:6px 0 0">
+    <img src="assets/pareto.png" width="1100" height="951" loading="lazy" alt="Top-1 accuracy against FLOPs for ViF and 42 baselines.">
+    <div>
+      <p>All three variants lie above the accuracy frontier of 42 baselines at the same number of operations.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Model</th><th>Params</th><th>FLOPs</th><th>Top-1</th></tr></thead>
+        <tbody><tr><td>ViF-T</td><td>30 M</td><td>5.7 G</td><td>83.9%</td></tr><tr><td>ViF-S</td><td>52 M</td><td>10.0 G</td><td>84.8%</td></tr><tr><td>ViF-B</td><td>97 M</td><td>17.9 G</td><td>85.4%</td></tr></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <h3>Detection and segmentation</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Backbone</th><th>COCO box AP</th><th>COCO mask AP</th><th>Cascade box AP</th><th>Cascade mask AP</th><th>ADE20K mIoU</th></tr></thead>
+    <tbody><tr><td>ViF-T</td><td>49.2</td><td>43.9</td><td>52.2</td><td>45.2</td><td>49.8</td></tr><tr><td>ViF-S</td><td>50.3</td><td>44.6</td><td>52.9</td><td>45.9</td><td>51.4</td></tr><tr><td>ViF-B</td><td>51.5</td><td>45.5</td><td>53.6</td><td>46.6</td><td>52.0</td></tr></tbody>
+  </table></div>
+  <p class="note" style="margin:6px 0 18px">Mask R-CNN and Cascade Mask R-CNN with the 3× schedule and multi-scale training; UPerNet with multi-scale testing.</p>
+  <figure><img src="assets/detection.jpg" width="1500" height="1454" loading="lazy" alt="Four COCO images with ground truth and the predictions of ViF-B.">
+  <figcaption>Detection and instance segmentation on COCO with ViF-B: image, ground truth, prediction. The last two rows show failures.</figcaption></figure>
+
+  <h3>Generation</h3>
+  <p>Replacing the self-attention of DiT with the fluxer lowers the FID of class-conditional ImageNet at 256 × 256 at every scale, after the same 400K training steps.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>FID, guidance 1.5</th><th>S/2</th><th>B/2</th><th>L/2</th></tr></thead>
+    <tbody><tr><td>DiT (published)</td><td>45.78</td><td>22.41</td><td>7.53</td></tr><tr><td>Diffusion Fluxer, FFN of DiT</td><td>36.10</td><td>16.30</td><td>6.46</td></tr><tr><td>Diffusion Fluxer, gated FFN</td><td>34.02</td><td>14.51</td><td>5.67</td></tr></tbody>
+  </table></div>
+
+  <h3>Where the kernel comes from matters</h3>
+  <p>Retrained with a static filter in place of the generated kernel, ViF-T loses 0.7 point. A filter generated frequency by frequency recovers 0.1 point of that, and one that discards the phase 0.3.</p>
+  <figure><img src="assets/kernel-swap.png" width="1700" height="572" loading="lazy" alt="Accuracy of retrained variants and of kernel substitutions.">
+  <figcaption>Variants retrained from scratch, and the trained model evaluated with the kernels of other images or with noise.</figcaption></figure>
+
+  <h3>Any resolution, and fast</h3>
+  <p>The checkpoint trained at 224 runs from 128 to 512 pixels without changing a parameter.</p>
+  <figure><img src="assets/resolution.png" width="1700" height="655" loading="lazy" alt="Accuracy by resolution and accuracy against throughput.">
+  <figcaption>ImageNet-1K accuracy of ViF-T by test resolution, and accuracy against the throughput of the whole backbone.</figcaption></figure>
+</section>
+
+<section class="wrap" id="bibtex">
+  <h2>BibTeX</h2>
+  <div class="bib"><button class="btn plain" type="button" id="copy">Copy</button>
+<pre><code>@misc{xu2027learning,
+  title  = {Learning Dynamic Global Kernels for Visual Recognition
+            and Generation},
+  author = {Xu, Chenheng and Wu, Dan and Wu, Ying Nian and Zhu, Yixin},
+  year   = {2027},
+  note   = {Preprint}
+}</code></pre></div>
+</section>
+</main>
+<footer class="wrap">Contact: <a href="mailto:ywu@stat.ucla.edu">ywu@stat.ucla.edu</a>, <a href="mailto:yixin.zhu@pku.edu.cn">yixin.zhu@pku.edu.cn</a></footer>
+<script>
+document.getElementById('copy').onclick = (e) => navigator.clipboard.writeText(document.querySelector('pre').innerText).then(() => { e.target.textContent = 'Copied'; setTimeout(() => (e.target.textContent = 'Copy'), 1500); });
+</script>
+<script type="module" src="demo.js"></script>
+</body>
+</html>
